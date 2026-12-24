@@ -1,0 +1,13 @@
+{
+  "name": "q3-closed-shadow-dom-axtree",
+  "version": "1.0.0",
+  "description": "Q3: Sealed Closed-Boundary Shadow DOM Pathfinding & Accessibility Tree Refactoring",
+  "main": "run-q3-suite.js",
+  "scripts": {
+    "test": "node run-q3-suite.js",
+    "demo": "node run-q3-suite.js --headed"
+  },
+  "dependencies": {
+    "playwright": "^1.51.1"
+  }
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Q3 Sealed Closed-Boundary Shadow DOM Portal</title>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 32px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 24px; border: 1px solid #334155; border-radius: 12px; background: #1e293b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Enterprise Payment Gateway (Nested Open/Closed Shadow DOM)</h2>
+    <p style="color:#94a3b8;">Host class obfuscation regenerates on every page reload; payment-terminal enforces mode: "closed".</p>
+    <enterprise-portal id="root-gateway"></enterprise-portal>
+    <div id="live-region" role="status" aria-live="polite" style="margin-top:16px;font-family:monospace;color:#34d399;"></div>
+  </div>
+
+  <script>
+    (function () {
+      function randomObfuscatedClass() {
+        const suffix = Math.random().toString(36).slice(2, 8);
+        return `obfuscated_v4_${suffix}`;
+      }
+
+      class SecuritySandbox extends HTMLElement {
+        connectedCallback() {
+          if (this._mounted) return;
+          this._mounted = true;
+          const openRoot = this.attachShadow({ mode: 'open' });
+          openRoot.innerHTML = `
+            <style>
+              button {
+                padding: 12px 20px; border-radius: 8px; border: none;
+                background: #10b981; color: #020617; font-weight: 700; cursor: pointer;
+              }
+            </style>
+            <button class="trigger-finalize" data-qa-state="unlocked-token" aria-description="Finalize cryptographic ledger authorization">
+              Authorize Ledger Funds
+            </button>
+          `;
+          openRoot.querySelector('button').addEventListener('click', () => {
+            const live = document.getElementById('live-region');
+            live.setAttribute('data-authorized', 'true');
+            live.textContent = 'LEDGER_FUNDS_AUTHORIZED';
+          });
+        }
+      }
+
+      class PaymentTerminal extends HTMLElement {
+        connectedCallback() {
+          if (this._mounted) return;
+          this._mounted = true;
+          // Intentionally sealed closed shadow root
+          const closedRoot = this.attachShadow({ mode: 'closed' });
+          const sandbox = document.createElement('security-sandbox');
+          sandbox.id = 'iframe-sandbox-wrapper';
+          closedRoot.appendChild(sandbox);
+        }
+      }
+
+      class EnterprisePortal extends HTMLElement {
+        connectedCallback() {
+          if (this._mounted) return;
+          this._mounted = true;
+          const openRoot = this.attachShadow({ mode: 'open' });
+          const terminal = document.createElement('payment-terminal');
+          // Regenerate obfuscated class string on every page reload
+          terminal.className = randomObfuscatedClass();
+          openRoot.appendChild(terminal);
+        }
+      }
+
+      customElements.define('security-sandbox', SecuritySandbox);
+      customElements.define('payment-terminal', PaymentTerminal);
+      customElements.define('enterprise-portal', EnterprisePortal);
+    })();
+  </script>
+</body>
+</html>
